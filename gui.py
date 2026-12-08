@@ -519,7 +519,7 @@ class CquptLoginGUI:
                 params = self._client.build_local_network_params()
             self._client.set_cached_params(params)
             self._set_logged_in_controls()
-            self._set_message("检测到已认证状态，可直接注销", "green")
+            self._set_message(self._format_online_status_message("检测到已认证状态"), "green")
 
         elif status == "not_authenticated":
             self._is_logged_in = False
@@ -970,11 +970,11 @@ class CquptLoginGUI:
                 # 一切正常，清除不一致标志
                 self._actually_disconnected = False
                 if not allow_reconnect:
-                    self._set_message("认证状态正常", "green")
+                    self._set_message(self._format_online_status_message("认证状态正常"), "green")
                 return
             # 检测到已认证但 GUI 认为未登录：可能被浏览器/其他设备登录了
             log.info("检测到外部认证（浏览器/其他设备登录），同步 UI 状态")
-            self._apply_logged_in_state("检测到已认证状态，无需重复登录", "green")
+            self._apply_logged_in_state(self._format_online_status_message("检测到已认证状态"), "green")
 
         elif status == "not_authenticated":
             if was_logged_in:
@@ -1172,14 +1172,23 @@ class CquptLoginGUI:
             self._countdown_job = None
         self._countdown_var.set("")
 
+    def _format_online_status_message(self, prefix: str) -> str:
+        """结合在线会话详情格式化状态提示（展示当前是 PC 端还是手机端）"""
+        info = self._client.get_last_online_info() if hasattr(self._client, "get_last_online_info") else None
+        if isinstance(info, dict):
+            phone_flag = str(info.get("phone_flag", ""))
+            mode = "手机端" if phone_flag == "1" else ("PC端" if phone_flag == "0" else "")
+            account = str(info.get("user_account") or "").strip()
+            parts = [p for p in (mode, account) if p]
+            if parts:
+                return f"{prefix} ({' / '.join(parts)})，可直接注销"
+        return f"{prefix}，可直接注销"
+
     def _do_logout_sync(self):
         """同步注销 (在关闭窗口时使用)"""
         config = self._config_mgr.load_credentials()
         username = config.get("username", "")
         password = config.get("password", "")
-
-        if not username or not password:
-            return
 
         try:
             self._client.logout(
