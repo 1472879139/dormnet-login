@@ -1,5 +1,14 @@
 # 更新日志
 
+## v1.1.0 (2026-12-08)
+
+### 修复与升级
+
+- **适配 CQUPT Dr.COM ePortal 4.X 协议** — 学校认证系统升级后，旧接口 `:801/eportal/?c=Portal&a=login|logout` 返回 HTTP 500。现已升级为动态读取 `a41.js` 与 `page/loadConfig`，自动适配端口（如 `803`）、`/eportal/portal/login|logout` 路径、凭据 Base64 编码（`no_filter_accandpwd`）、IP XOR 十六进制参数加密（`page_data_encrypt`）以及移动端标识参数（`terminal_type=2` / `mac_type=1` / `,1,`）
+- **兼容代理与 TUN 模式直连门户** — 连接 `192.168.200.2` 时绕过系统 HTTP 代理并自动绑定校园网物理网卡（避开 Clash/Mihomo `198.18.0.0/15` TUN 虚拟网卡），避免开启代理时状态检测、登录或注销超时
+- **修复 DHCP 换 IP 后复用过期缓存** — 登录和注销改为优先通过 `/drcom/chkstatus` 获取实时 IP/MAC，不再发送过期缓存 IP
+- **状态检测与错误提示增强** — 改用 `/drcom/chkstatus` + `/eportal/portal/online_list` 精确检测认证状态并展示当前登录端类型（PC端 / 手机端）；兼容整型 `result: 1` 及明文中文错误信息，修复明文中文错误被 Base64 解码清空的问题；补充“校园网 (`@xyw`)”运营商选项；修复“退出前先注销”在未保存密码时直接跳过的问题
+
 ## v1.0.9 (2026-06-27)
 
 ### 新增功能

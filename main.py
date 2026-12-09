@@ -23,7 +23,7 @@ def main():
     setup_logging(log_dir)
     log = get_logger(__name__)
     log.info("=" * 50)
-    log.info("程序启动 v1.0.9")
+    log.info("程序启动 v1.1.0")
 
     silent = "--silent" in sys.argv
     if silent:
